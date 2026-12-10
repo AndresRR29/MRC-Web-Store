@@ -5,6 +5,28 @@ import type { CheckoutInput, Order, OrderReceipt, OrderStatus, Product, Settings
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 const client = url && key ? createClient(url, key) : null
+if (client && typeof window !== 'undefined' && new URLSearchParams(location.hash.slice(1)).has('error') && !location.hash.startsWith('#/')) {
+  history.replaceState(null, '', '/#/recuperar?error=1')
+}
+client?.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') location.replace('#/nueva-contrasena')
+})
+
+export async function requestPasswordReset(email: string) {
+  const {error} = await db().auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: location.origin + '/',
+  })
+  if (error) throw new Error('No pudimos enviar el correo. Espera unos minutos e inténtalo de nuevo.')
+}
+
+export async function changePassword(password: string) {
+  const {error} = await db().auth.updateUser({password})
+  if (error) {
+    if (error.code === 'same_password') throw new Error('Elige una contraseña diferente a la anterior.')
+    if (error.code === 'weak_password') throw new Error('Prueba con una contraseña más larga que incluya letras, números y símbolos.')
+    throw new Error('No se pudo guardar la contraseña. Solicita un enlace nuevo e inténtalo otra vez.')
+  }
+}
 export const demoMode = !url && !key
 const stateKey = 'ropa.demo.v1'
 const adminKey = 'ropa.demo.admin'

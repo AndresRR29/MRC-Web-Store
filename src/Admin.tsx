@@ -762,6 +762,7 @@ export default function Admin() {
                 ? "Entrar a la demostración"
                 : "Iniciar sesión"}
           </button>
+          {!demoMode && <a className="text-link" href="#/recuperar">Olvidé mi contraseña</a>}
           {feedback && (
             <p className="admin-feedback" role="alert">
               {feedback}

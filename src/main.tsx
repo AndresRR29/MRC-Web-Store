@@ -4,6 +4,7 @@ import { getProducts, getSettings, demoMode } from "./data";
 import type { Product, Settings } from "./types";
 import Checkout from "./Checkout";
 import Admin from "./Admin";
+import PasswordRecovery from "./PasswordRecovery";
 import "./style.css";
 
 const paths: Record<string, ReactNode> = {
@@ -593,7 +594,9 @@ function App() {
           <button onClick={refresh}>Volver a intentar</button>
         </p>
       )}
-      {path === "/admin" ? (
+      {path === "/recuperar" || path === "/nueva-contrasena" ? (
+        <PasswordRecovery key={route} updating={path === "/nueva-contrasena"} expired={query === "error=1"} />
+      ) : path === "/admin" ? (
         <Admin />
       ) : !settings ? (
         <main className="section">{!error && "Cargando la tienda…"}</main>
